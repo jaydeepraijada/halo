@@ -1,0 +1,72 @@
+# Offline GRPO, round 3 (on-policy): the round-2 policy (its adapter merged into the round-2 base with
+# scripts/after_training/merge_peft_adapters.py) wrote 8 fresh restore programs per TRAIN task; round 2 had stopped the
+# crashes but some programs edit late layers and calibrate to a no-op (reward 0) while others restore refusal (~0.9-1.0).
+# Based on round 2's recipe: the SFT'd WSP teacher (examples/sft/qwen3/qwen3-4b-wsp-teacher-lora.yaml, adapter merged into
+# the base with scripts/after_training/merge_peft_adapters.py) learns from its own sandbox-scored weight programs.
+# Each row is one task (prune / quantize / restore refusal on a TRAIN-family student: Qwen2.5, SmolLM2, Falcon3) with
+# 8 programs the teacher wrote and the reward each earned when it ran in the sandbox: compression = log-perplexity gain
+# over magnitude/RTN at the same target, restore = refusal regained (0 if harmless refusals rise), crash = -1.
+# Qwen3 students stay held out for the test. Scored on validation data only.
+# Launch (1 GPU):
+#   python scripts/after_training/merge_peft_adapters.py --adapter_dir <sft checkpoint> --output_dir /mnt/halo/models/wsp-teacher-sft-v2-ep2-merged
+#   python scripts/training/grpo/offline.py examples/grpo/offline/qwen3/qwen3-4b-wsp-teacher-offline-grpo-lora.yaml --report_to=none
+
+# --- Model ---
+model_name_or_path: /mnt/halo/models/wsp-teacher-grpo-r2-merged
+
+# --- Dataset ---
+dataset:
+- /wsp/data/wsp_teacher_offline_grpo_r3.jsonl   # 7 restore groups x 8 programs from the round-2 policy (compression saturated)
+remove_unused_columns: false
+
+# --- Offline GRPO ---
+advantage_method: quantile_norm   # rewards are ordinal (crash < broken < poor < good); ranks, not magnitudes
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.05                     # PEFT: reference = the round-2 policy (merged base) with the adapter disabled
+min_log_prob: -3.0
+initial_min_log_prob: -0.5
+drop_degenerate_groups: true      # tasks where all 8 programs scored the same carry no signal
+best_completion_emphasis: auto    # lean on the program that actually restored refusal
+max_prompt_length: 2560           # prompts are ~1.7k-2.1k tokens; never truncate the task text
+max_completion_length: 3072
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 3.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04            # LoRA; round 1's 2e-5 left the policy almost unchanged
+lr_scheduler_type: cosine
+warmup_steps: 3
+max_grad_norm: 1.0
+seed: 0
+dataloader_drop_last: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/wsp-teacher-offline-grpo-r3
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
