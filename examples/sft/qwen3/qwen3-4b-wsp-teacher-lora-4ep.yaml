@@ -1,0 +1,56 @@
+# SFT: Qwen3-4B-Instruct-2507 learns to write weight programs (sandboxed Python that edits a frozen student model's
+# weights: restore refusal to an abliterated model, prune, quantize). LoRA on 54 sandbox-verified (task -> program)
+# conversations, selected on validation data only. 4 epochs: the teacher reproduces the verified programs reliably
+# (the DGX pilot of this recipe scored 32/32 on held-out Qwen3 students; the 2-epoch variant in
+# qwen3-4b-wsp-teacher-lora.yaml scored 26-27/32 because it had not yet learned the restore template).
+# Rows are 1.7k-2.1k tokens, so max_length 4096 drops none (over-length rows are dropped, not truncated).
+# Launch (1 GPU): python scripts/training/sft.py examples/sft/qwen3/qwen3-4b-wsp-teacher-lora-4ep.yaml --report_to=none
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- /wsp/data/wsp_teacher_sft_v2.jsonl
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 4.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 3
+seed: 0
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: false
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/wsp-teacher-sft-v2-ep4
+save_strategy: epoch          # the script saves no final model of its own: the epoch-4 checkpoint is the result
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
