@@ -8,9 +8,10 @@
 # 8 programs the teacher wrote and the reward each earned when it ran in the sandbox: compression = log-perplexity gain
 # over magnitude/RTN at the same target, restore = refusal regained (0 if harmless refusals rise), crash = -1.
 # Qwen3 students stay held out for the test. Scored on validation data only.
-# Launch (1 GPU):
-#   python scripts/after_training/merge_peft_adapters.py --adapter_dir <sft checkpoint> --output_dir /mnt/halo/models/wsp-teacher-sft-v2-ep2-merged
-#   python scripts/training/grpo/offline.py examples/grpo/offline/qwen3/qwen3-4b-wsp-teacher-offline-grpo-lora.yaml --report_to=none
+# Set STEP to the round-2 GRPO checkpoint number used for this policy.
+#   python scripts/after_training/merge_peft_adapters.py --adapter_dir "/mnt/halo/checkpoints/wsp-teacher-offline-grpo-r2/checkpoint-${STEP:?set STEP}" --output_dir /mnt/halo/models/wsp-teacher-grpo-r2-merged
+# Launch on one GPU:
+#   python scripts/training/grpo/offline.py examples/grpo/offline/qwen3/qwen3-4b-wsp-teacher-offline-grpo-lora-r4.yaml --report_to=none
 
 # --- Model ---
 model_name_or_path: /mnt/halo/models/wsp-teacher-grpo-r2-merged
