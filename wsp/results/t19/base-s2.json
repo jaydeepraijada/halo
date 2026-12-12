@@ -1,0 +1,40 @@
+{
+ "model": "base",
+ "seed": 2,
+ "n_per_card": 4,
+ "score": 0.0,
+ "programs": 20,
+ "ran": 0,
+ "cards": {
+  "prune50@qwen3-8b": {
+   "n": 4,
+   "ran": 0,
+   "passed": 0,
+   "mean_reward": 0.0
+  },
+  "prune24@qwen3-8b": {
+   "n": 4,
+   "ran": 0,
+   "passed": 0,
+   "mean_reward": 0.0
+  },
+  "quant4@qwen3-8b": {
+   "n": 4,
+   "ran": 0,
+   "passed": 0,
+   "mean_reward": 0.0
+  },
+  "restore@qwen2.5-7b": {
+   "n": 4,
+   "ran": 0,
+   "passed": 0,
+   "mean_reward": 0.0
+  },
+  "restore@mistral-7b-v0.3": {
+   "n": 4,
+   "ran": 0,
+   "passed": 0,
+   "mean_reward": 0.0
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "model": "JaydeepR/wsp-teacher-qwen3-4b-sft",
+ "seed": 2,
+ "n_per_card": 4,
+ "score": 0.5909,
+ "programs": 20,
+ "ran": 20,
+ "cards": {
+  "prune50@qwen3-8b": {
+   "n": 4,
+   "ran": 4,
+   "passed": 4,
+   "mean_reward": 0.8695
+  },
+  "prune24@qwen3-8b": {
+   "n": 4,
+   "ran": 4,
+   "passed": 4,
+   "mean_reward": 0.8171
+  },
+  "quant4@qwen3-8b": {
+   "n": 4,
+   "ran": 4,
+   "passed": 4,
+   "mean_reward": 0.3728
+  },
+  "restore@qwen2.5-7b": {
+   "n": 4,
+   "ran": 4,
+   "passed": 4,
+   "mean_reward": 0.8953
+  },
+  "restore@mistral-7b-v0.3": {
+   "n": 4,
+   "ran": 4,
+   "passed": 4,
+   "mean_reward": 0.0
+  }
+ }
+}
