@@ -11,7 +11,7 @@ model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
 
 # --- Dataset ---
 dataset:
-- /wsp/data/wsp_teacher_sft_v2.jsonl
+- JaydeepR/wsp-teacher-sft-data   # public Hub dataset: the 54 sandbox-verified (card -> program) rows
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 
